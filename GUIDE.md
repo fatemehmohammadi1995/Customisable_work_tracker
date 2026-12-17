@@ -4,7 +4,7 @@ This guide explains how to use both versions of the Goal-Share Work Tracker. The
 
 ## 1. Plan your goals (do this first, for either version)
 
-1. **List your main paths.** These are the 3–6 big areas you want to grow in, for example Research, Technical skills, Languages, Teaching.
+1. **List your main paths.** These are the 3–6 big areas you want to grow in, for example Core work, Learning & skills, Personal growth, Sharing & mentoring.
 2. **Break each path into subtasks.** Keep them concrete and few (2–7 per path).
 3. **Set your monthly hours.** Start from your real capacity. For example, 35 hours a week is about 140 hours a month.
 4. **Give each subtask its monthly goal in hours.** Its share is `subtask goal / total monthly goal`. Check that the totals per path match the balance you want, for example 45% / 25% / 20% / 10%.
@@ -22,7 +22,7 @@ Tip: be realistic. A plan you reach 80% of is better than one you never reach.
 2. Set **Pomodoro length** (default 25 minutes) and **Working months per year** (12, or 11 if you take a month off).
 3. Click **Add project** for each main path, rename it, and add its subtasks with **Add subtask**.
 4. Type each subtask's **monthly goal hours**. Shares per subtask and per project update automatically.
-5. If you want a starting point, click **Start from example plan**. It loads the research-career plan described in the README, which you can then edit.
+5. If you want a starting point, click **Start from example plan**. It loads an example plan, which you can then rename and edit.
 
 To delete a project or subtask, click **✕** and then click again to confirm.
 
@@ -65,7 +65,7 @@ Clearing your browser data deletes the tracker data too, so back it up from time
 
 ## 3. Using the Excel template
 
-The file has one sheet, **2027**, with two tables.
+The file `Goal_Share_Tracker_Template.xlsx` has one sheet, **Tracker**, with two tables. It comes with example paths (Core work, Learning & skills, Personal growth, Sharing & mentoring) and example goals that add up to 140 hours a month. Rename them and change the goals to fit your own plan.
 
 ### Top table: monthly tracking
 
