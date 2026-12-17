@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goal-share work tracker</title>
+<meta name="claude:search" content="A personal monthly work tracker where you define projects and subtasks with monthly goal hours, log pomodoros each month, and get monthly and year-to-date reports of goal achievement with progress bars. Similar to a time-budget planner or a goal-based timesheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eaf3ee);--g:#00a862;--mist:light-dark(#eafaf2,#0f2419);--line:light-dark(#dfe7e2,#1f3a2c);--mute:light-dark(#5b6660,#9fb3a8);--warn:light-dark(#c2410c,#fb923c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+input,select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--g);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;padding-block:26px 18px}
+header p{margin:6px 0 2px;opacity:.92;max-width:46ch}
+header h1{font-size:clamp(26px,4vw,36px)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav{background:rgba(0,0,0,.14);padding:4px;border-radius:12px}
+nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+nav a[aria-current]{background:#fff;color:#0b0b10}
+#store{font-size:13px;opacity:.9}
+</style>
+<header><div class="wrap">
+<div><h1>Goal-share work tracker</h1><p>Plan your month by goal shares, log your pomodoros, and see where you stand.</p><div id="store">Saved in this browser</div></div>
+<nav><a href="#report">Report</a><a href="#log">Log month</a><a href="#setup">Setup</a></nav>
+</div></header>
+
+<style>
+.bar0{background:var(--mist);border-bottom:1px solid var(--line)}
+.bar0 .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
+.bar0 label{font-size:14px;color:var(--mute)}
+main{padding-block:24px 48px}
+section[hidden]{display:none}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.note{color:var(--mute);font-size:14px;margin:0 0 18px}
+</style>
+<div class="bar0"><div class="wrap">
+<label for="yr">Year</label><input id="yr" type="number" min="2000" max="2100" style="width:110px">
+<label for="mo">Month</label><select id="mo"></select>
+</div></div>
+
+<main class="wrap">
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:18px 0 28px}
+.kpi{background:var(--mist);border-radius:16px;padding:18px 20px}
+.kpi:first-child{background:var(--g);color:#fff}.kpi:first-child small{color:rgba(255,255,255,.85)}
+.kpi .big{font-size:44px}
+.kpi small{display:block;color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--mute);font-weight:600}
+tr.grp td{background:var(--mist);font-weight:600}
+tr.tot td{font-weight:600;border-top:2px solid var(--ink)}
+.pc{width:190px}
+.track{display:flex;align-items:center;gap:8px}
+.track i{flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:block}
+.track b{display:block;height:100%;background:var(--g)}
+.track.over b{background:var(--g)}
+.track span{width:46px;text-align:right;font-variant-numeric:tabular-nums}
+.track.low span{color:var(--warn)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{padding:36px 20px;border:2px dashed var(--line);border-radius:16px;text-align:center;color:var(--mute)}
+.empty a{color:var(--g);font-weight:600}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:28px}
+.pcard{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--bg)}
+.pcard h3{margin:0 0 4px;font:500 17px/1.2 "Space Grotesk",Inter,sans-serif}
+.pcard .big{font-size:34px;margin:6px 0 10px}
+.pcard small{color:var(--mute);font-size:13px}
+.pcard i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 6px}
+.pcard b{display:block;height:100%;background:var(--g);border-radius:5px}
+tbody tr:not(.grp):not(.tot) td:first-child{padding-left:22px;color:var(--mute)}
+tbody tr:not(.grp):not(.tot):hover td{background:var(--mist)}
+h4{font:600 13px/1 Inter,sans-serif;color:var(--mute);margin:0 0 10px}
+</style>
+<section id="v-report">
+<h2 id="rtitle">Report</h2>
+<p class="note" id="rnote"></p>
+<div class="kpis" id="kpis"></div>
+<div class="pcards" id="pcards"></div>
+<h4>Details by subtask</h4>
+<div class="tabs"><button id="t-m" aria-pressed="true">This month</button><button id="t-y" aria-pressed="false">Year to date</button></div>
+<div class="scroll"><table id="rtab"></table></div>
+</section>
+
+<style>
+.proj{margin-bottom:22px}
+.proj h3{font-size:18px;margin:0 0 8px;font-family:"Space Grotesk",Inter,sans-serif;font-weight:500}
+.proj{border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 130px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;padding:0;font-size:20px;line-height:1}
+.step input{width:72px;text-align:center}
+.row small{color:var(--mute);font-size:13px;display:grid;gap:4px}
+.row small i{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.row small b{display:block;height:100%;background:var(--g)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row small{grid-column:1/-1}}
+</style>
+<section id="v-log" hidden>
+<h2 id="ltitle">Log month</h2>
+<p class="note">Enter the pomodoros you logged for each subtask. Hours are worked out from your pomodoro length. Changes save automatically.</p>
+<div id="logbox"></div>
+</section>
+
+<style>
+.sp{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;border-top:4px solid var(--g)}
+.sp>i{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:0 0 12px}
+.sp>i b{display:block;height:100%;background:var(--g)}
+.sp-h{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.sp-h input{flex:1;font-weight:600}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 100px 70px 44px;gap:8px;align-items:center;margin-bottom:6px}
+.srow input[type=number]{text-align:right}
+.srow small,.sp-h small{color:var(--mute);text-align:right}
+.x{padding:0;width:44px}
+.opts{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin:8px 0 22px}
+.opts label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.sum{font-weight:600;margin:6px 0 18px}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:inherit}
+details{margin-top:28px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#msg{font-size:14px;color:var(--mute)}
+</style>
+<section id="v-setup" hidden>
+<h2>Setup</h2>
+<p class="note">Define your main paths (projects), their subtasks and the hours you aim for each month. Shares are calculated for you.</p>
+<div class="opts">
+<label>Pomodoro length (min)<input id="pomo" type="number" min="5" max="120" style="width:120px"></label>
+<label>Working months per year<input id="wm" type="number" min="1" max="12" style="width:120px"></label>
+</div>
+<div id="projs"></div>
+<div class="btns"><button id="addp">Add project</button><button id="ex">Start from example plan</button></div>
+<div class="sum" id="sum"></div>
+<details><summary>Backup and restore</summary>
+<p class="note">Copy your data to keep a backup or move it to another device. To restore, paste a backup or choose a backup file, then press Restore.</p>
+<div class="btns"><button id="copy">Copy backup</button><input id="file" type="file" accept=".json,application/json"><button id="rest">Restore</button></div>
+<textarea id="bk" aria-label="Backup data"></textarea>
+<div id="msg"></div>
+</details>
+</section>
+</main>
+<style>footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}footer .wrap{padding-block:18px 28px}</style>
+<footer><div class="wrap">Your data is stored privately. Use Backup and restore in Setup to keep a copy or move it to another device.</div></footer>
+
+<script>
+{
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const f1=n=>(Math.round(n*10)/10).toLocaleString(undefined,{maximumFractionDigits:1});
+const pc=n=>Math.round(n*100)+'%';
+const blank=()=>({v:1,pomo:25,months:12,projects:[],entries:{}});
+const LS='goalshare-tracker-v1';
+let S=blank(),db=null,ref=null,saving=false,again=false,t=null,view='m';
+try{const r=localStorage.getItem(LS);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+
+const now=new Date();
+$('mo').innerHTML=M.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+$('yr').value=now.getFullYear();$('mo').value=now.getMonth()+1;
+const Y=()=>+$('yr').value||now.getFullYear(),Mo=()=>+$('mo').value;
+const key=(y,m)=>y+'-'+String(m).padStart(2,'0');
+const hrs=p=>(+p||0)*S.pomo/60;
+const subs=()=>S.projects.flatMap(p=>p.subs);
+const total=()=>subs().reduce((a,s)=>a+(+s.goal||0),0);
+
+function save(){
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  if(!ref)return;
+  clearTimeout(t);t=setTimeout(push,600);
+}
+async function push(){
+  if(saving){again=true;return}
+  saving=true;
+  try{await ref.set(JSON.parse(JSON.stringify(S)));$('store').textContent='Saved to your Claude account'}
+  catch(e){$('store').textContent='Could not save online; kept in this browser'}
+  saving=false;if(again){again=false;push()}
+}
+
+/* report */
+function rows(y,m,ytd){
+  const out=[];let G=0,H=0,P=0;
+  const months=ytd?Array.from({length:m},(_,i)=>i+1):[m];
+  const per=S.projects.map(p=>{
+    const ss=p.subs.map(s=>{
+      let pp=0;for(const k of months)pp+=+(S.entries[key(y,k)]?.[s.id]||0);
+      const g=(+s.goal||0)*months.length;return{n:s.name,g,p:pp,h:hrs(pp)};
+    });
+    const g=ss.reduce((a,s)=>a+s.g,0),pp=ss.reduce((a,s)=>a+s.p,0),h=ss.reduce((a,s)=>a+s.h,0);
+    G+=g;P+=pp;H+=h;return{n:p.name,g,p:pp,h,ss};
+  });
+  return{per,G,P,H};
+}
+const track=(v,g)=>{const r=g?v/g:0;return `<div class="track${r<.5&&g?' low':''}"><i><b style="width:${Math.min(r,1)*100}%"></b></i><span>${pc(r)}</span></div>`};
+function renderReport(){
+  const y=Y(),m=Mo(),ytd=view==='y',R=rows(y,m,ytd);
+  $('rtitle').textContent=ytd?`January to ${M[m-1]} ${y}`:`${M[m-1]} ${y}`;
+  $('rnote').textContent=ytd?`Year to date: hours done compared with your monthly goals × ${m} month${m>1?'s':''}. Yearly goal: ${f1(total()*S.months)} h.`:'Hours done this month compared with your monthly goals.';
+  if(!S.projects.length){$('kpis').innerHTML='';$('pcards').innerHTML='';$('rtab').innerHTML='<tr><td><div class="empty">No projects yet. Go to <a href="#setup">Setup</a> to add your projects and monthly goals.</div></td></tr>';return}
+  const all=R.per.flatMap(p=>p.ss).filter(s=>s.g);
+  const sorted=[...all].sort((a,b)=>a.h/a.g-b.h/b.g);
+  const behind=sorted.slice(0,3).map(s=>esc(s.n)).join(', ')||'—';
+  $('kpis').innerHTML=`<div class="kpi"><small>Goal achieved</small><div class="big">${pc(R.G?R.H/R.G:0)}</div><small>${f1(R.H)} of ${f1(R.G)} h</small></div><div class="kpi"><small>Pomodoros</small><div class="big">${R.P}</div><small>${f1(R.H)} hours of focus</small></div><div class="kpi"><small>Most behind goal</small><div style="font-weight:600;margin-top:6px">${behind}</div></div>`;
+  $('pcards').innerHTML=R.per.map(p=>{const r=p.g?p.h/p.g:0;return `<div class="pcard"><h3>${esc(p.n)}</h3><div class="big">${pc(r)}</div><i><b style="width:${Math.min(r,1)*100}%"></b></i><small>${f1(p.h)} of ${f1(p.g)} h · ${R.H?pc(p.h/R.H):'0%'} of your time</small></div>`}).join('');
+  const tr=(c,n,g,p,h,share)=>`<tr class="${c}"><td>${n}</td><td>${f1(g)}</td><td>${p}</td><td>${f1(h)}</td><td>${R.H?pc(h/R.H):'0%'}</td><td class="pc">${track(h,g)}</td></tr>`;
+  $('rtab').innerHTML=`<thead><tr><th>Project / subtask</th><th>Goal h</th><th>Pomodoros</th><th>Hours</th><th>Share</th><th class="pc">% of goal</th></tr></thead><tbody>`+
+    R.per.map(p=>tr('grp',esc(p.n),p.g,p.p,p.h)+p.ss.map(s=>tr('',esc(s.n),s.g,s.p,s.h)).join('')).join('')+
+    tr('tot','Total',R.G,R.P,R.H)+'</tbody>';
+}
+
+/* log */
+const hint=(s,p)=>{const h=hrs(p),g=+s.goal||0;return `<span>${f1(h)} of ${f1(g)} h</span><i><b style="width:${g?Math.min(h/g,1)*100:0}%"></b></i>`};
+function renderLog(){
+  const y=Y(),m=Mo(),k=key(y,m),e=S.entries[k]||{};
+  $('ltitle').textContent=`Log ${M[m-1]} ${y}`;
+  if(!S.projects.length){$('logbox').innerHTML='<div class="empty">Add projects in <a href="#setup">Setup</a> first.</div>';return}
+  $('logbox').innerHTML=S.projects.map(p=>`<div class="proj"><h3>${esc(p.name)}</h3>`+p.subs.map(s=>`<div class="row"><label for="l-${s.id}">${esc(s.name)}</label><div class="step"><button data-d="-1" data-t="${s.id}" aria-label="One less">−</button><input id="l-${s.id}" data-s="${s.id}" type="number" min="0" inputmode="numeric" value="${e[s.id]??''}" placeholder="0"><button data-d="1" data-t="${s.id}" aria-label="One more">+</button></div><small id="h-${s.id}">${hint(s,e[s.id])}</small></div>`).join('')+'</div>').join('');
+}
+$('logbox').addEventListener('input',ev=>{
+  const i=ev.target;if(!i.dataset.s)return;
+  const k=key(Y(),Mo());(S.entries[k]??={})[i.dataset.s]=Math.max(0,+i.value||0);
+  const s=subs().find(x=>x.id===i.dataset.s);$('h-'+s.id).innerHTML=hint(s,i.value);
+  save();
+});
+$('logbox').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-t]');if(!b)return;
+  const i=$('l-'+b.dataset.t);i.value=Math.max(0,(+i.value||0)+(+b.dataset.d));
+  i.dispatchEvent(new Event('input',{bubbles:true}));
+});
+
+/* setup */
+function renderSetup(){
+  $('pomo').value=S.pomo;$('wm').value=S.months;
+  const T=total();
+  $('projs').innerHTML=S.projects.map(p=>{
+    const g=p.subs.reduce((a,s)=>a+(+s.goal||0),0);
+    return `<div class="sp" data-p="${p.id}"><div class="sp-h"><input aria-label="Project name" data-f="pname" value="${esc(p.name)}"><small>${f1(g)} h · ${T?pc(g/T):'0%'}</small><button class="x" data-a="delp" aria-label="Delete project">✕</button></div><i><b style="width:${T?g/T*100:0}%"></b></i>`+
+    p.subs.map(s=>`<div class="srow" data-s="${s.id}"><input aria-label="Subtask name" data-f="sname" value="${esc(s.name)}"><input aria-label="Monthly goal hours" data-f="goal" type="number" min="0" step="0.5" value="${s.goal}"><small>${T?((+s.goal||0)/T*100).toFixed(1)+'%':'0%'}</small><button class="x" data-a="dels" aria-label="Delete subtask">✕</button></div>`).join('')+
+    `<button data-a="adds">Add subtask</button></div>`}).join('');
+  $('sum').textContent=S.projects.length?`Total: ${f1(T)} h per month · ${f1(T*S.months)} h per year`:'';
+}
+const find=el=>{const p=S.projects.find(x=>x.id===el.closest('[data-p]')?.dataset.p);const sid=el.closest('[data-s]')?.dataset.s;return{p,s:p?.subs.find(x=>x.id===sid)}};
+$('projs').addEventListener('change',ev=>{
+  const i=ev.target,{p,s}=find(i);
+  if(i.dataset.f==='pname')p.name=i.value.trim()||'Project';
+  if(i.dataset.f==='sname')s.name=i.value.trim()||'Subtask';
+  if(i.dataset.f==='goal')s.goal=Math.max(0,+i.value||0);
+  save();renderSetup();
+});
+$('projs').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const{p,s}=find(b),a=b.dataset.a;
+  if(a==='adds'){p.subs.push({id:uid(),name:'New subtask',goal:0})}
+  if(a==='dels'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='?';b.setAttribute('aria-label','Press again to delete');return}p.subs=p.subs.filter(x=>x!==s)}
+  if(a==='delp'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='?';b.setAttribute('aria-label','Press again to delete');return}S.projects=S.projects.filter(x=>x!==p)}
+  save();renderSetup();
+});
+$('addp').onclick=()=>{S.projects.push({id:uid(),name:'New project',subs:[{id:uid(),name:'New subtask',goal:0}]});save();renderSetup()};
+$('ex').onclick=()=>{
+  const mk=(n,a)=>({id:uid(),name:n,subs:a.map(([x,g])=>({id:uid(),name:x,goal:g}))});
+  S.projects.push(
+    mk('Research',[['Doing our research',38],['Reading recent papers',7],['Admin & meetings',7],['Reports & presentations',2.5],['Research methods & tools',3],['Conferences & networking',2.5],['Reading related books',3]]),
+    mk('Technical skills & development',[['Developing research workflows',20],['New techs & latest news',15]]),
+    mk('Languages',[['English',12],['Italian',8],['Personal development',8]]),
+    mk('Teaching',[['Preparing materials',7],['Student supervision',4],['Practice teaching',3]]));
+  save();renderSetup();
+};
+$('pomo').onchange=e=>{S.pomo=Math.max(5,+e.target.value||25);save()};
+$('wm').onchange=e=>{S.months=Math.min(12,Math.max(1,+e.target.value||12));save();renderSetup()};
+$('copy').onclick=async()=>{const j=JSON.stringify(S);$('bk').value=j;try{await navigator.clipboard.writeText(j);$('msg').textContent='Backup copied. Paste it into a note or file to keep it.'}catch(e){$('msg').textContent='Select the text above and copy it.'}};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)$('bk').value=await f.text()};
+$('rest').onclick=()=>{try{const d=JSON.parse($('bk').value);if(!Array.isArray(d.projects))throw 0;S=Object.assign(blank(),d);save();renderSetup();$('msg').textContent='Restored.'}catch(e){$('msg').textContent='That does not look like a backup from this tracker.'}};
+
+/* routing */
+function route(){
+  const v=['report','log','setup'].includes(location.hash.slice(1))?location.hash.slice(1):'report';
+  for(const x of['report','log','setup'])$('v-'+x).hidden=x!==v;
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v));
+  ({report:renderReport,log:renderLog,setup:renderSetup})[v]();
+}
+addEventListener('hashchange',route);
+$('yr').oninput=$('mo').onchange=route;
+$('t-m').onclick=()=>{view='m';$('t-m').setAttribute('aria-pressed',true);$('t-y').setAttribute('aria-pressed',false);renderReport()};
+$('t-y').onclick=()=>{view='y';$('t-y').setAttribute('aria-pressed',true);$('t-m').setAttribute('aria-pressed',false);renderReport()};
+addEventListener('claude:export',e=>{const R=rows(Y(),Mo(),view==='y');e.detail.setRows('#rtab',R.per.flatMap(p=>p.ss.map(s=>({Project:p.n,Subtask:s.n,'Goal h':f1(s.g),Pomodoros:s.p,Hours:f1(s.h),'% of goal':s.g?pc(s.h/s.g):'0%'}))))});
+route();
+
+/* online storage when available */
+(async()=>{
+  try{
+    if(!window.claude?.use)return;
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;const r=db.doc('data/users/'+id+'/tracker');
+    const timer=setTimeout(()=>{$('store').textContent='Saved in this browser (online storage not reachable)'},10000);
+    const snap=await r.get();clearTimeout(timer);
+    ref=r;
+    if(snap.exists){S=Object.assign(blank(),JSON.parse(JSON.stringify(snap.data())));try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}$('store').textContent='Saved to your Claude account';route()}
+    else if(!snap.metadata?.fromCache&&(S.projects.length||Object.keys(S.entries).length)){push()}
+    else $('store').textContent='Saved to your Claude account';
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
